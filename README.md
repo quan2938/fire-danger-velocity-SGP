@@ -4,7 +4,7 @@ These R scripts reproduce the analyses behind Figures 1–4 and S1–S9 in *Clim
 
 We tracked changes in extreme fire danger across the Southern Great Plains (SGP) of the United States from 1980 to 2024. We estimated how fast the zone of extreme fire danger shifted eastward and how much each of five meteorological drivers contributed to that shift. Using wildfire records from 1984 to 2024, we compared trends in fire density across longitude bands. We also examined how the eastward shift exposed more of the wildland–urban interface (WUI) in the central and eastern SGP to extreme fire danger.
 
-We measured extreme fire danger using **BI95**, the 95th percentile of daily Burning Index (BI) values for each grid cell and year. We calculated daily BI with the [National Fire Danger Rating System, version 4.0 (NFDRS4)](https://github.com/firelab/NFDRS4).
+We measured extreme fire danger using BI95, the 95th percentile of daily Burning Index (BI) values for each grid cell and year. We calculated daily BI with the [National Fire Danger Rating System, version 4.0 (NFDRS4)](https://github.com/firelab/NFDRS4).
 
 The analysis uses daily BI from [seven scenarios](#scenarios). The factual scenario uses observed meteorological conditions. In five counterfactual scenarios, we removed the long-term trend in air temperature, actual vapor pressure, wind speed, precipitation or shortwave radiation, one variable at a time, before calculating BI. In the sixth counterfactual, we removed the trends in all five variables together.
 
