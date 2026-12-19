@@ -1,10 +1,14 @@
 # Fire-danger velocity in the Southern Great Plains
 
-These R scripts reproduce Figures 1–4 and S1–S9 in *Climate Warming Drives Geographic Expansion of Fire Danger Toward Humid Region* by Quan Zhang, Jia Yang, Hao Shi, Xiaohao Jiao and Chris Zou.
+These R scripts reproduce the analyses behind Figures 1–4 and S1–S9 in *Climate Warming Drives Geographic Expansion of Fire Danger Toward Humid Region* by Quan Zhang, Jia Yang, Hao Shi, Xiaohao Jiao and Chris Zou.
 
-The scripts track changes in extreme fire danger across the Southern Great Plains (SGP) from 1980 to 2024. They estimate how fast fire danger moved eastward, compare the contributions of five meteorological drivers, and examine wildfire activity and exposure in the wildland–urban interface (WUI). The wildfire record covers 1984–2024.
+We tracked changes in extreme fire danger across the Southern Great Plains (SGP) of the United States from 1980 to 2024. We estimated how fast the zone of extreme fire danger shifted eastward and how much each of five meteorological drivers contributed to that shift. Using wildfire records from 1984 to 2024, we compared trends in fire density across longitude bands. We also examined how the eastward shift exposed more of the wildland–urban interface (WUI) in the central and eastern SGP to extreme fire danger.
 
-**BI95** is the annual 95th percentile of daily Burning Index (BI) values at each grid cell. The analysis starts with daily BI already calculated for seven scenarios. It does not run the National Fire Danger Rating System (NFDRS) model or generate the meteorological forcing.
+We measured extreme fire danger using **BI95**, the 95th percentile of daily Burning Index (BI) values for each grid cell and year. We calculated daily BI with the [National Fire Danger Rating System, version 4.0 (NFDRS4)](https://github.com/firelab/NFDRS4).
+
+The analysis uses daily BI from [seven scenarios](#scenarios). The factual scenario uses observed meteorological conditions. In five counterfactual scenarios, we removed the long-term trend in air temperature, actual vapor pressure, wind speed, precipitation or shortwave radiation, one variable at a time, before calculating BI. In the sixth counterfactual, we removed the trends in all five variables together.
+
+The [Zenodo dataset](https://zenodo.org/records/25401290) provides the precomputed daily BI files for all seven scenarios. Section 2.4 of the paper and Text S3 of the supporting information describe how we constructed the counterfactual scenarios.
 
 ## Getting started
 
@@ -88,7 +92,7 @@ Step 1.1 processes one scenario per run. Change only `scenario_id` when switchin
 | `dom_detrendM` | Actual vapor pressure trend removed |
 | `dom_detrendW` | Wind speed trend removed |
 | `dom_detrendP` | Precipitation trend removed |
-| `dom_detrendS` | Solar radiation trend removed |
+| `dom_detrendS` | Shortwave radiation trend removed |
 | `dom_detrendAll` | Trends in all five drivers removed together |
 
 ## Script guide
