@@ -1,0 +1,23 @@
+# Local inputs and generated results
+/NFDRS_BI/
+/intermediate/
+/figures/
+/tables/
+*.zip
+
+# Manuscripts and internal notes
+*.docx
+/EF_figure_table_crosswalk.md
+
+# R and RStudio
+.Rproj.user/
+.Rhistory
+.RData
+.Renviron
+.Ruserdata
+Rplots.pdf
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
