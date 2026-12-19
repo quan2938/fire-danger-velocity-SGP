@@ -110,7 +110,7 @@ Step 1.1 processes one scenario per run. Change only `scenario_id` when switchin
 
 Steps 1.2, 1.3 and 1.5 write their intermediate files to `intermediate/attribution/`. Steps 1.2 and 1.3 can run in either order. Their masks differ because velocity requires valid gradients and directions as well as temporal trends.
 
-Figure 1a uses the factual grid. Figure 1b uses the seven-scenario mask from 1.2. For the longitude series in Figures 1c and S4, the plotted line is a linear regression fit. The annotations report Sen's slope and the Mann–Kendall p-value.
+Figure 1a uses the factual grid. Figure 1b uses the seven-scenario mask from 1.2. In Figures 1c, S2 and S4, the red line uses Sen's slope and the median intercept. Shading shows pointwise 95% confidence intervals from 2,000 residual bootstrap samples. The annotations report Sen's slope and the Mann–Kendall p-value.
 
 ### Step 2. Wildfire activity
 

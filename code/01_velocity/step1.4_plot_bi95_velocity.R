@@ -522,6 +522,38 @@ period_spans <- data.frame(
 )
 period_spans$x_mid <- (period_spans$xmin + period_spans$xmax) / 2
 
+sen_layers <- function(year, series, slope, linewidth) {
+  stopifnot(all(diff(year) == 1), all(is.finite(series)))
+  t <- year - min(year)
+  fit <- median(series - slope * t) + slope * t
+
+  # Pointwise 95% intervals from a residual bootstrap on the annual grid.
+  old_seed <- get0(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
+  on.exit({
+    if (is.null(old_seed)) rm(".Random.seed", envir = .GlobalEnv)
+    else assign(".Random.seed", old_seed, envir = .GlobalEnv)
+  })
+  set.seed(1980)
+  pairs <- combn(seq_along(t), 2)
+  i <- pairs[1, ]
+  j <- pairs[2, ]
+  residuals <- series - fit
+  draws <- replicate(2000, {
+    y <- fit + sample(residuals, replace = TRUE)
+    b <- median((y[j] - y[i]) / (t[j] - t[i]))
+    median(y - b * t) + b * t
+  })
+  ci <- apply(draws, 1, quantile, probs = c(0.025, 0.975))
+  line <- data.frame(year, fit, lower = ci[1, ], upper = ci[2, ])
+  list(
+    geom_ribbon(data = line, aes(x = year, ymin = lower, ymax = upper),
+                inherit.aes = FALSE,
+                fill = "#d73027", alpha = 0.12),
+    geom_line(data = line, aes(x = year, y = fit), inherit.aes = FALSE,
+              color = "#d73027", linewidth = linewidth)
+  )
+}
+
 # Figure S2. Regional mean BI95
 
 if (!"mean_p95" %in% names(ts_df))
@@ -531,14 +563,11 @@ y_rng  <- range(ts_df$mean_p95, na.rm = TRUE)
 y_pad  <- diff(y_rng) * 0.08
 y_lim  <- c(y_rng[1] - y_pad * 0.3, y_rng[2] + y_pad * 1.2)
 
-lm_all    <- lm(mean_p95 ~ year, data = ts_df)
-slope_all <- coef(lm_all)[2]
-r2_all    <- summary(lm_all)$r.squared
-p_all     <- summary(lm_all)$coefficients[2, 4]
-p_lab_all <- if (p_all < 0.01) "p < 0.01" else sprintf("p = %.2f", p_all)
-stat_txt  <- sprintf(
-  "italic(\"SGP overall trend: %+.2f \") * italic(yr^{-1}) * italic(\" | \") * italic(R^2 == %.2f) * italic(\" | %s\")",
-  slope_all, r2_all, p_lab_all
+ss_bi <- sens.slope(ts_df$mean_p95)
+p_lab_all <- if (ss_bi$p.value < 0.01) "p < 0.01" else sprintf("p = %.2f", ss_bi$p.value)
+stat_txt <- sprintf(
+  "italic(\"Sen's slope = %+.2f \") * italic(yr^{-1}) * italic(\"  (%s)\")",
+  ss_bi$estimates, p_lab_all
 )
 
 panel_c_bi <- ggplot(ts_df, aes(x = year, y = mean_p95)) +
@@ -552,8 +581,7 @@ panel_c_bi <- ggplot(ts_df, aes(x = year, y = mean_p95)) +
             color = "grey45", fontface = "bold") +
   geom_line(color = "grey15", linewidth = 1.0) +
   geom_point(color = "grey15", size = 1.2) +
-  geom_smooth(method = "lm", se = TRUE, color = "#d73027", fill = "#d73027",
-              alpha = 0.12, linewidth = 0.9) +
+  sen_layers(ts_df$year, ts_df$mean_p95, ss_bi$estimates, linewidth = 0.9) +
   annotate("text", x = 2024, y = y_lim[1] + diff(y_lim) * 0.03,
            label = stat_txt, hjust = 1, vjust = 0,
            size = 2.8, color = "#d73027", parse = TRUE) +
@@ -597,8 +625,8 @@ panel_c <- ggplot(iso_ts_rangeland, aes(x = year)) +
             color = "grey45", fontface = "bold") +
   geom_line(aes(y = iso_q75_lon),  color = "grey15", linewidth = DATA_LINE_WIDTH) +
   geom_point(aes(y = iso_q75_lon), color = "grey15", size = 0.75) +
-  geom_smooth(aes(y = iso_q75_lon), method = "lm", se = TRUE,
-              color = "#d73027", fill = "#d73027", alpha = 0.12, linewidth = 0.45) +
+  sen_layers(iso_ts_rangeland$year, iso_ts_rangeland$iso_q75_lon,
+             ss_iso$estimates, linewidth = 0.45) +
   annotate("text", x = 2024, y = x_ylim[1] + diff(x_ylim) * 0.03,
            label = sprintf(
              "italic(\"Sen's slope = %.2f km \") * italic(yr^{-1}) * italic(\"  (%s)\")",
@@ -793,9 +821,7 @@ make_sens_ts <- function(ts_data, pct_label, panel_label) {
               color = "grey45", fontface = "bold") +
     geom_line(aes(y = lon),  color = "grey15", linewidth = 1.0) +
     geom_point(aes(y = lon), color = "grey15", size = 1.2) +
-    geom_smooth(aes(y = lon), method = "lm", se = TRUE,
-                color = "#d73027", fill = "#d73027",
-                alpha = 0.12, linewidth = 0.9) +
+    sen_layers(ts_data$year, ts_data$lon, ss$estimates, linewidth = 0.9) +
     annotate("text", x = 2024, y = ylim[1] + diff(ylim) * 0.03,
              label = sprintf(
                "italic(\"Sen's slope = %.2f km \") * italic(yr^{-1}) * italic(\"  (%s)\")",
